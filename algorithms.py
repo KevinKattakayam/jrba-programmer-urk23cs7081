@@ -15,3 +15,33 @@ def binary_search(sorted_items, target):
             right = mid - 1
 
     return -1
+
+
+# AI-assisted (ChatGPT)
+def merge_sort(items, key=None):
+    """Return a new sorted list while preserving equal-key order."""
+    if key is None:
+        key = lambda item: item
+
+    if len(items) <= 1:
+        return list(items)
+
+    mid = len(items) // 2
+    left = merge_sort(items[:mid], key)
+    right = merge_sort(items[mid:], key)
+
+    result = []
+    i = j = 0
+
+    while i < len(left) and j < len(right):
+        if key(left[i]) <= key(right[j]):
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    result.extend(left[i:])
+    result.extend(right[j:])
+
+    return result
