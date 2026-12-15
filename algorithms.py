@@ -17,7 +17,7 @@ def binary_search(sorted_items, target):
     return -1
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def merge_sort(items, key=None):
     """Return a new sorted list while preserving equal-key order."""
     if key is None:
@@ -45,3 +45,17 @@ def merge_sort(items, key=None):
     result.extend(right[j:])
 
     return result
+
+
+# AI-assisted (ChatGPT), checked by me.
+def find_duplicates(ids):
+    """Return repeated IDs once each in ascending order."""
+    seen = set()
+    duplicates = set()
+
+    for parcel_id in ids:
+        if parcel_id in seen:
+            duplicates.add(parcel_id)
+        seen.add(parcel_id)
+
+    return sorted(duplicates)
