@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import argparse
 import sys
 from collections import Counter
@@ -71,6 +73,26 @@ def summary(path):
 
 
 # AI-assisted (ChatGPT), checked by me.
+def export(bookings_path, output_path):
+    hub, rejected = load_bookings(bookings_path)
+
+    report = {
+        "valid_count": len(hub),
+        "rejected": rejected,
+        "total_charge": hub.total_revenue(),
+        "parcels": [parcel.to_dict() for parcel in hub]
+    }
+
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    with output.open("w", encoding="utf-8") as file:
+        json.dump(report, file, indent=2)
+
+    print(f"Wrote {output_path} ({len(hub)} parcels)")
+
+
+# AI-assisted (ChatGPT), checked by me.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Vaigai Parcel Service")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -78,11 +100,17 @@ def main(argv=None):
     summary_parser = commands.add_parser("summary")
     summary_parser.add_argument("bookings")
 
+    export_parser = commands.add_parser("export")
+    export_parser.add_argument("bookings")
+    export_parser.add_argument("output")
+
     args = parser.parse_args(argv)
 
     try:
         if args.command == "summary":
             summary(args.bookings)
+        elif args.command == "export":
+            export(args.bookings, args.output)
     except FileNotFoundError as error:
         print(f"Error: file not found: {error.filename}", file=sys.stderr)
         return 1
