@@ -24,3 +24,15 @@ def test_summary_command(capsys):
     assert "Valid bookings: 11" in capsys.readouterr().out
 
 # ---- my own tests below ----
+
+
+def test_round_up_kg_minimum():
+    assert billing.round_up_kg(0.2) == 1
+
+
+def test_round_up_kg_whole_number():
+    assert billing.round_up_kg(4) == 4
+
+
+def test_round_up_kg_fractional_weight():
+    assert billing.round_up_kg(4.1) == 5
