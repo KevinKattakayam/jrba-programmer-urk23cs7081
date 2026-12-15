@@ -60,3 +60,23 @@ def test_parse_amount_with_spaces():
 
 def test_parse_amount_large_value():
     assert billing.parse_amount("Rs 1,25,000") == 125000
+
+
+def test_discount_below_threshold():
+    assert billing.discount_percent(4999) == 0
+
+
+def test_discount_first_threshold():
+    assert billing.discount_percent(5000) == 5
+
+
+def test_discount_below_upper_threshold():
+    assert billing.discount_percent(19999) == 5
+
+
+def test_discount_upper_threshold():
+    assert billing.discount_percent(20000) == 10
+
+
+def test_discount_above_upper_threshold():
+    assert billing.discount_percent(25000) == 10
