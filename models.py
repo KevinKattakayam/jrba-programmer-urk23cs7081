@@ -36,3 +36,42 @@ class Parcel:
 
     def billable_kg(self):
         return max(1, math.ceil(self.weight_kg))
+
+    def charge(self):
+        raise NotImplementedError("Subclasses must implement charge")
+
+    # AI-assisted (ChatGPT), checked by me.
+    def advance(self):
+        transitions = {
+            "BOOKED": "IN_TRANSIT",
+            "IN_TRANSIT": "OUT_FOR_DELIVERY",
+            "OUT_FOR_DELIVERY": "DELIVERED"
+        }
+
+        if self.status not in transitions:
+            raise InvalidStatusError(f"Cannot advance from {self.status}")
+
+        self.status = transitions[self.status]
+        self.history.append(self.status)
+
+    def mark_returned(self):
+        if self.status not in ("IN_TRANSIT", "OUT_FOR_DELIVERY"):
+            raise InvalidStatusError(f"Cannot return from {self.status}")
+
+        self.status = "RETURNED"
+        self.history.append(self.status)
+
+    # AI-assisted (ChatGPT), checked by me.
+    def to_dict(self):
+        return {
+            "parcel_id": self.parcel_id,
+            "sender": self.sender,
+            "destination": self.destination,
+            "service": self.service,
+            "weight_kg": self.weight_kg,
+            "charge": self.charge()
+        }
+
+    def __repr__(self):
+        return (f"{type(self).__name__}({self.parcel_id!r}, "
+                f"{self.destination!r}, {self.weight_kg} kg, {self.status})")
