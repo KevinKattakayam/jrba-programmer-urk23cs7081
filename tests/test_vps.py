@@ -48,3 +48,15 @@ def test_chargeable_weight_actual_higher():
 
 def test_chargeable_weight_equal():
     assert billing.chargeable_weight(2, 20, 25, 20) == 2
+
+
+def test_parse_amount_with_commas():
+    assert billing.parse_amount("Rs 1,250") == 1250
+
+
+def test_parse_amount_with_spaces():
+    assert billing.parse_amount(" 980 ") == 980
+
+
+def test_parse_amount_large_value():
+    assert billing.parse_amount("Rs 1,25,000") == 125000
