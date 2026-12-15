@@ -109,3 +109,38 @@ def test_add_line_empty_explicit_list():
 
     assert result is lines
     assert result == [{"description": "Parcel", "amount": 150}]
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_invoice_total_multiple_lines():
+    lines = [
+        {"description": "First parcel", "amount": 3000},
+        {"description": "Second parcel", "amount": 2500}
+    ]
+    assert billing.invoice_total(lines) == {
+        "subtotal": 5500,
+        "discount": 275,
+        "gst": 940,
+        "total": 6165
+    }
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_invoice_total_single_line():
+    lines = [{"description": "Parcel", "amount": 4000}]
+    assert billing.invoice_total(lines) == {
+        "subtotal": 4000,
+        "discount": 0,
+        "gst": 720,
+        "total": 4720
+    }
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_invoice_total_empty():
+    assert billing.invoice_total([]) == {
+        "subtotal": 0,
+        "discount": 0,
+        "gst": 0,
+        "total": 0
+    }
