@@ -112,3 +112,42 @@ def make_parcel(parcel_id, sender, destination, weight_kg, service):
         raise ValueError(f"Unknown service: {service_name}")
 
     return classes[service_name](parcel_id, sender, destination, weight_kg)
+
+
+# AI-assisted (ChatGPT), checked by me.
+class Hub:
+    def __init__(self, name):
+        self.name = name
+        self.parcels = {}
+
+    def add(self, parcel):
+        if parcel.parcel_id in self.parcels:
+            raise ValueError(f"Duplicate parcel id: {parcel.parcel_id}")
+        self.parcels[parcel.parcel_id] = parcel
+
+    def find(self, parcel_id):
+        return self.parcels.get(parcel_id)
+
+    def parcels_for(self, destination):
+        return [
+            parcel for parcel in self.parcels.values()
+            if parcel.destination == destination
+        ]
+
+    def count_by_status(self):
+        counts = {}
+        for parcel in self.parcels.values():
+            counts[parcel.status] = counts.get(parcel.status, 0) + 1
+        return counts
+
+    def total_revenue(self):
+        return sum(
+            parcel.charge() for parcel in self.parcels.values()
+            if parcel.status != "RETURNED"
+        )
+
+    def __len__(self):
+        return len(self.parcels)
+
+    def __iter__(self):
+        return iter(self.parcels.values())
