@@ -36,3 +36,15 @@ def test_round_up_kg_whole_number():
 
 def test_round_up_kg_fractional_weight():
     assert billing.round_up_kg(4.1) == 5
+
+
+def test_chargeable_weight_volumetric_higher():
+    assert billing.chargeable_weight(2, 40, 30, 20) == 5
+
+
+def test_chargeable_weight_actual_higher():
+    assert billing.chargeable_weight(7.2, 10, 10, 10) == 8
+
+
+def test_chargeable_weight_equal():
+    assert billing.chargeable_weight(2, 20, 25, 20) == 2
