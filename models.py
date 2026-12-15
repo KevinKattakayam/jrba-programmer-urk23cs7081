@@ -75,3 +75,40 @@ class Parcel:
     def __repr__(self):
         return (f"{type(self).__name__}({self.parcel_id!r}, "
                 f"{self.destination!r}, {self.weight_kg} kg, {self.status})")
+
+
+class StandardParcel(Parcel):
+    service = "standard"
+
+    def charge(self):
+        return 40 + 20 * self.billable_kg()
+
+
+class ExpressParcel(Parcel):
+    service = "express"
+
+    def charge(self):
+        return 60 + 30 * self.billable_kg()
+
+
+class FragileParcel(StandardParcel):
+    service = "fragile"
+
+    def charge(self):
+        return super().charge() + 25
+
+
+# AI-assisted (ChatGPT), checked by me.
+def make_parcel(parcel_id, sender, destination, weight_kg, service):
+    classes = {
+        "standard": StandardParcel,
+        "express": ExpressParcel,
+        "fragile": FragileParcel
+    }
+
+    service_name = service.strip().lower() if isinstance(service, str) else service
+
+    if not isinstance(service_name, str) or service_name not in classes:
+        raise ValueError(f"Unknown service: {service_name}")
+
+    return classes[service_name](parcel_id, sender, destination, weight_kg)
