@@ -161,7 +161,7 @@ def test_merge_sort():
     assert values == [5, 2, 8, 2, 1]
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_merge_sort_key_is_stable():
     items = [("B", 2), ("A", 1), ("C", 2), ("D", 1)]
     result = algorithms.merge_sort(items, key=lambda item: item[1])
@@ -171,7 +171,7 @@ def test_merge_sort_key_is_stable():
     assert items == [("B", 2), ("A", 1), ("C", 2), ("D", 1)]
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_top_k_heaviest_orders_ties_and_limits_results():
     parcels = [("VPS1013", 12), ("VPS1002", 4),
                ("VPS1003", 12), ("VPS1012", 20)]
@@ -231,7 +231,7 @@ def test_unknown_service():
         models.make_parcel("VPS1001", "Sender", "Madurai", 2, "overnight")
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_duplicate_parcel_id():
     hub = models.Hub("Test Hub")
     original = models.make_parcel("VPS1001", "Sender", "Madurai", 2, "standard")
@@ -245,7 +245,7 @@ def test_duplicate_parcel_id():
     assert hub.find("VPS1001") is original
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_hub_status_counts_and_revenue():
     hub = models.Hub("Test Hub")
     standard = models.make_parcel("VPS1001", "A", "Madurai", 2.5, "standard")
@@ -263,7 +263,7 @@ def test_hub_status_counts_and_revenue():
     assert hub.total_revenue() == 405
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_invalid_status_transitions_preserve_history():
     parcel = models.make_parcel("VPS1004", "A", "Madurai", 1, "standard")
     with pytest.raises(models.InvalidStatusError):
@@ -293,7 +293,7 @@ def test_invalid_status_transitions_preserve_history():
                                  "OUT_FOR_DELIVERY", "DELIVERED"]
 
 
-# AI-assisted (ChatGPT)
+# AI-assisted (ChatGPT), checked by me.
 def test_export_command(tmp_path, capsys):
     output = tmp_path / "reports" / "report.json"
 
