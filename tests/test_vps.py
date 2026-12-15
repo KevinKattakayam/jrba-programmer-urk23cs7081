@@ -80,3 +80,32 @@ def test_discount_upper_threshold():
 
 def test_discount_above_upper_threshold():
     assert billing.discount_percent(25000) == 10
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_add_line_independent_invoices():
+    first = billing.add_line("Parcel VPS1001", 100)
+    second = billing.add_line("Parcel VPS1002", 90)
+
+    assert first == [{"description": "Parcel VPS1001", "amount": 100}]
+    assert second == [{"description": "Parcel VPS1002", "amount": 90}]
+    assert first is not second
+
+
+def test_add_line_existing_invoice():
+    lines = [{"description": "First parcel", "amount": 100}]
+    result = billing.add_line("Second parcel", 90, lines)
+
+    assert result is lines
+    assert result == [
+        {"description": "First parcel", "amount": 100},
+        {"description": "Second parcel", "amount": 90}
+    ]
+
+
+def test_add_line_empty_explicit_list():
+    lines = []
+    result = billing.add_line("Parcel", 150, lines)
+
+    assert result is lines
+    assert result == [{"description": "Parcel", "amount": 150}]
