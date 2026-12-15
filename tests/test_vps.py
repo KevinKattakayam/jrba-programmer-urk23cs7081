@@ -161,6 +161,28 @@ def test_merge_sort():
     assert values == [5, 2, 8, 2, 1]
 
 
+# AI-assisted (ChatGPT)
+def test_merge_sort_key_is_stable():
+    items = [("B", 2), ("A", 1), ("C", 2), ("D", 1)]
+    result = algorithms.merge_sort(items, key=lambda item: item[1])
+
+    assert result == [("A", 1), ("D", 1), ("B", 2), ("C", 2)]
+    assert result is not items
+    assert items == [("B", 2), ("A", 1), ("C", 2), ("D", 1)]
+
+
+# AI-assisted (ChatGPT)
+def test_top_k_heaviest_orders_ties_and_limits_results():
+    parcels = [("VPS1013", 12), ("VPS1002", 4),
+               ("VPS1003", 12), ("VPS1012", 20)]
+
+    assert algorithms.top_k_heaviest(parcels, 3) == [
+        "VPS1012", "VPS1003", "VPS1013"
+    ]
+    assert parcels == [("VPS1013", 12), ("VPS1002", 4),
+                       ("VPS1003", 12), ("VPS1012", 20)]
+
+
 def test_find_duplicates():
     assert algorithms.find_duplicates([4, 2, 4, 3, 2]) == [2, 4]
 
@@ -209,19 +231,69 @@ def test_unknown_service():
         models.make_parcel("VPS1001", "Sender", "Madurai", 2, "overnight")
 
 
-# AI-assisted (ChatGPT), checked by me.
+# AI-assisted (ChatGPT)
 def test_duplicate_parcel_id():
     hub = models.Hub("Test Hub")
-    p = models.make_parcel("VPS1001", "Sender", "Madurai", 2, "standard")
-    hub.add(p)
+    original = models.make_parcel("VPS1001", "Sender", "Madurai", 2, "standard")
+    duplicate = models.make_parcel("VPS1001", "Other", "Karur", 3, "express")
+    hub.add(original)
 
-    with pytest.raises(ValueError):
-        hub.add(p)
+    with pytest.raises(ValueError, match="Duplicate parcel id: VPS1001"):
+        hub.add(duplicate)
 
     assert len(hub) == 1
+    assert hub.find("VPS1001") is original
 
 
-# AI-assisted (ChatGPT), checked by me.
+# AI-assisted (ChatGPT)
+def test_hub_status_counts_and_revenue():
+    hub = models.Hub("Test Hub")
+    standard = models.make_parcel("VPS1001", "A", "Madurai", 2.5, "standard")
+    express = models.make_parcel("VPS1002", "B", "Karur", 0.8, "express")
+    fragile = models.make_parcel("VPS1003", "C", "Madurai", 12, "fragile")
+    for parcel in (standard, express, fragile):
+        hub.add(parcel)
+
+    assert hub.count_by_status() == {"BOOKED": 3}
+    assert hub.total_revenue() == 495
+
+    express.advance()
+    express.mark_returned()
+    assert hub.count_by_status() == {"BOOKED": 2, "RETURNED": 1}
+    assert hub.total_revenue() == 405
+
+
+# AI-assisted (ChatGPT)
+def test_invalid_status_transitions_preserve_history():
+    parcel = models.make_parcel("VPS1004", "A", "Madurai", 1, "standard")
+    with pytest.raises(models.InvalidStatusError):
+        parcel.mark_returned()
+    assert parcel.status == "BOOKED"
+    assert parcel.history == ["BOOKED"]
+
+    parcel.advance()
+    parcel.mark_returned()
+    history = parcel.history.copy()
+    with pytest.raises(models.InvalidStatusError):
+        parcel.advance()
+    with pytest.raises(models.InvalidStatusError):
+        parcel.mark_returned()
+    assert parcel.status == "RETURNED"
+    assert parcel.history == history
+
+    delivered = models.make_parcel("VPS1005", "B", "Karur", 1, "express")
+    for _ in range(3):
+        delivered.advance()
+    with pytest.raises(models.InvalidStatusError):
+        delivered.mark_returned()
+    with pytest.raises(models.InvalidStatusError):
+        delivered.advance()
+    assert delivered.status == "DELIVERED"
+    assert delivered.history == ["BOOKED", "IN_TRANSIT",
+                                 "OUT_FOR_DELIVERY", "DELIVERED"]
+
+
+# AI-assisted (ChatGPT)
 def test_export_command(tmp_path, capsys):
     output = tmp_path / "reports" / "report.json"
 
@@ -231,10 +303,26 @@ def test_export_command(tmp_path, capsys):
 
     report = json.loads(output.read_text())
 
+    assert set(report) == {"valid_count", "rejected", "total_charge", "parcels"}
     assert report["valid_count"] == 11
     assert report["total_charge"] == 2085
     assert len(report["rejected"]) == 7
+    assert [row["line"] for row in report["rejected"]] == [
+        5, 9, 10, 12, 13, 18, 20
+    ]
     assert len(report["parcels"]) == 11
+    assert [parcel["parcel_id"] for parcel in report["parcels"]] == [
+        "VPS1001", "VPS1002", "VPS1003", "VPS1005", "VPS1006",
+        "VPS1008", "VPS1011", "VPS1012", "VPS1013", "VPS1014", "VPS1016"
+    ]
+    expected_fields = {"parcel_id", "sender", "destination", "service",
+                       "weight_kg", "charge"}
+    assert all(set(parcel) == expected_fields for parcel in report["parcels"])
+    assert report["parcels"][0] == {
+        "parcel_id": "VPS1001", "sender": "Sri Ganesh Stores",
+        "destination": "Madurai", "service": "standard",
+        "weight_kg": 2.5, "charge": 100
+    }
     assert capsys.readouterr().out == f"Wrote {output} (11 parcels)\n"
 
 
