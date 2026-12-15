@@ -5,6 +5,7 @@ import sys
 from collections import Counter
 import csv
 
+from algorithms import build_graph, shortest_route
 from models import Hub, make_parcel
 
 
@@ -93,6 +94,31 @@ def export(bookings_path, output_path):
 
 
 # AI-assisted (ChatGPT), checked by me.
+def route(start, end, roads_path):
+    with open(roads_path, newline="", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        next(reader, None)
+        rows = []
+
+        for row in reader:
+            if not row:
+                continue
+            town_a, town_b, km = row
+            distance = int(km)
+            if distance < 0:
+                raise ValueError("Road distance cannot be negative")
+            rows.append((town_a.strip(), town_b.strip(), distance))
+
+    graph = build_graph(rows)
+    distance, towns = shortest_route(graph, start, end)
+
+    if distance is None:
+        print(f"No route from {start} to {end}")
+    else:
+        print(f"{' -> '.join(towns)} ({distance} km)")
+
+
+# AI-assisted (ChatGPT), checked by me.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Vaigai Parcel Service")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -104,6 +130,11 @@ def main(argv=None):
     export_parser.add_argument("bookings")
     export_parser.add_argument("output")
 
+    route_parser = commands.add_parser("route")
+    route_parser.add_argument("start")
+    route_parser.add_argument("end")
+    route_parser.add_argument("--roads", default="data/roads.csv")
+
     args = parser.parse_args(argv)
 
     try:
@@ -111,8 +142,13 @@ def main(argv=None):
             summary(args.bookings)
         elif args.command == "export":
             export(args.bookings, args.output)
+        elif args.command == "route":
+            route(args.start, args.end, args.roads)
     except FileNotFoundError as error:
         print(f"Error: file not found: {error.filename}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError, csv.Error) as error:
+        print(f"Error: {error}", file=sys.stderr)
         return 1
 
     return 0
