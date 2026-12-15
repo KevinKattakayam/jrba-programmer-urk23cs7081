@@ -59,3 +59,12 @@ def find_duplicates(ids):
         seen.add(parcel_id)
 
     return sorted(duplicates)
+
+
+# AI-assisted (ChatGPT), checked by me.
+def top_k_heaviest(parcels, k):
+    """Return the IDs of the k heaviest parcels."""
+    if k <= 0:
+        return []
+    ranked = merge_sort(parcels, key=lambda p: (-p[1], p[0]))
+    return [p[0] for p in ranked[:k]]
