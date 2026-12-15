@@ -68,3 +68,15 @@ def top_k_heaviest(parcels, k):
         return []
     ranked = merge_sort(parcels, key=lambda p: (-p[1], p[0]))
     return [p[0] for p in ranked[:k]]
+
+
+# AI-assisted (ChatGPT), checked by me.
+def build_graph(rows):
+    """Build an undirected graph from road data."""
+    graph = {}
+
+    for town_a, town_b, km in rows:
+        graph.setdefault(town_a, {})[town_b] = km
+        graph.setdefault(town_b, {})[town_a] = km
+
+    return graph
