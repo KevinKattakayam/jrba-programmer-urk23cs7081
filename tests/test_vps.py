@@ -1,3 +1,4 @@
+import json
 import pytest
 
 import algorithms
@@ -144,3 +145,134 @@ def test_invoice_total_empty():
         "gst": 0,
         "total": 0
     }
+
+
+def test_binary_search_missing():
+    assert algorithms.binary_search([3, 8, 15, 21], 10) == -1
+
+
+def test_binary_search_empty():
+    assert algorithms.binary_search([], 10) == -1
+
+
+def test_merge_sort():
+    values = [5, 2, 8, 2, 1]
+    assert algorithms.merge_sort(values) == [1, 2, 2, 5, 8]
+    assert values == [5, 2, 8, 2, 1]
+
+
+def test_find_duplicates():
+    assert algorithms.find_duplicates([4, 2, 4, 3, 2]) == [2, 4]
+
+
+def test_shortest_route():
+    graph = algorithms.build_graph([
+        ("A", "B", 10),
+        ("A", "C", 2),
+        ("C", "B", 3)
+    ])
+    assert algorithms.shortest_route(graph, "A", "B") == (
+        5, ["A", "C", "B"]
+    )
+
+
+def test_shortest_route_disconnected():
+    graph = algorithms.build_graph([
+        ("A", "B", 10),
+        ("C", "D", 20)
+    ])
+    assert algorithms.shortest_route(graph, "A", "D") == (None, [])
+
+
+def test_express_parcel_charge():
+    p = models.make_parcel("VPS1002", "Sender", "Madurai", 0.8, "express")
+    assert p.charge() == 90
+
+
+def test_fragile_parcel_charge():
+    p = models.make_parcel("VPS1003", "Sender", "Karur", 12, "fragile")
+    assert p.charge() == 305
+
+
+def test_invalid_parcel_weight():
+    with pytest.raises(ValueError):
+        models.make_parcel("VPS1001", "Sender", "Madurai", 35, "standard")
+
+
+def test_invalid_parcel_id():
+    with pytest.raises(ValueError):
+        models.make_parcel("VP1001", "Sender", "Madurai", 2, "standard")
+
+
+def test_unknown_service():
+    with pytest.raises(ValueError):
+        models.make_parcel("VPS1001", "Sender", "Madurai", 2, "overnight")
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_duplicate_parcel_id():
+    hub = models.Hub("Test Hub")
+    p = models.make_parcel("VPS1001", "Sender", "Madurai", 2, "standard")
+    hub.add(p)
+
+    with pytest.raises(ValueError):
+        hub.add(p)
+
+    assert len(hub) == 1
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_export_command(tmp_path, capsys):
+    output = tmp_path / "reports" / "report.json"
+
+    assert vps.main([
+        "export", "data/bookings.csv", str(output)
+    ]) == 0
+
+    report = json.loads(output.read_text())
+
+    assert report["valid_count"] == 11
+    assert report["total_charge"] == 2085
+    assert len(report["rejected"]) == 7
+    assert len(report["parcels"]) == 11
+    assert capsys.readouterr().out == f"Wrote {output} (11 parcels)\n"
+
+
+def test_summary_missing_file(capsys):
+    assert vps.main(["summary", "missing.csv"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "Error: file not found: missing.csv\n"
+
+
+def test_route_command(capsys):
+    assert vps.main(["route", "Tiruchirappalli", "Madurai"]) == 0
+    assert capsys.readouterr().out == (
+        "Tiruchirappalli -> Dindigul -> Madurai (165 km)\n"
+    )
+
+
+def test_route_unknown_town(capsys):
+    assert vps.main(["route", "Trichy", "Madurai"]) == 1
+    assert capsys.readouterr().err == "Error: Unknown town: Trichy\n"
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_route_negative_distance(tmp_path, capsys):
+    roads = tmp_path / "roads.csv"
+    roads.write_text("from,to,km\nA,B,-5\n")
+
+    assert vps.main([
+        "route", "A", "B", "--roads", str(roads)
+    ]) == 1
+
+    assert capsys.readouterr().err == (
+        "Error: Road distance cannot be negative\n"
+    )
+
+
+def test_load_bookings():
+    hub, rejected = vps.load_bookings("data/bookings.csv")
+    assert len(hub) == 11
+    assert hub.total_revenue() == 2085
+    assert [row["line"] for row in rejected] == [5, 9, 10, 12, 13, 18, 20]
